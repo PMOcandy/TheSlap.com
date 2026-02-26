@@ -10,7 +10,7 @@ body {
   font-family: Arial, sans-serif;
   background: linear-gradient(45deg, hotpink, purple, deeppink);
   background-size: 400% 400%;
-  animation: bg 8s infinite alternate;
+  animation: bg 10s infinite alternate;
   color: white;
 }
 
@@ -27,27 +27,48 @@ header {
   text-shadow: 2px 2px 5px black;
 }
 
-.profile {
+nav {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+nav button {
+  margin: 5px;
+}
+
+.container {
+  width: 85%;
+  margin: auto;
+}
+
+.card {
   background: white;
   color: black;
-  margin: 20px auto;
   padding: 20px;
-  width: 80%;
   border-radius: 15px;
+  margin-bottom: 20px;
 }
 
 .post {
   background: #fff0f5;
-  padding: 15px;
-  margin-top: 15px;
+  padding: 10px;
   border-radius: 10px;
+  margin-top: 10px;
+}
+
+.comment {
+  background: #ffe4f0;
+  padding: 5px;
+  border-radius: 8px;
+  margin-top: 5px;
+  font-size: 14px;
 }
 
 button {
   background: hotpink;
   border: none;
-  padding: 8px 12px;
-  border-radius: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
   cursor: pointer;
   color: white;
 }
@@ -56,11 +77,11 @@ button:hover {
   background: deeppink;
 }
 
-textarea {
+textarea, input {
   width: 100%;
-  height: 60px;
-  border-radius: 10px;
-  padding: 10px;
+  border-radius: 8px;
+  padding: 6px;
+  margin-top: 5px;
 }
 </style>
 </head>
@@ -69,33 +90,112 @@ textarea {
 
 <header>THE SLAP</header>
 
-<div class="profile">
-  <h2>Tão Xu ✨</h2>
-  <p>Estudante da Hollywood Arts 🎭 | Amiga da Tori 💖 | Cantora em treinamento 🎤</p>
+<nav>
+  <button onclick="loadProfile('you')">Tão Xu</button>
+  <button onclick="loadProfile('tori')">Tori</button>
+  <button onclick="loadProfile('jade')">Jade</button>
+  <button onclick="loadProfile('cat')">Cat</button>
+  <button onclick="loadSlapTV()">SlapTV 🎥</button>
+</nav>
 
-  <textarea id="postText" placeholder="O que está acontecendo na Hollywood Arts?"></textarea>
-  <button onclick="addPost()">Postar</button>
-
-  <div id="feed">
-    <div class="post"><b>Cat:</b> Tãooooo vamos comer cupcake depois da aula??? 💕</div>
-    <div class="post"><b>Tori:</b> Ensaio hoje às 16h! Você vem né? 🎤✨</div>
-    <div class="post"><b>Jade:</b> Não mexe nas minhas coisas.</div>
-  </div>
-</div>
+<div class="container" id="content"></div>
 
 <script>
-function addPost() {
-  let text = document.getElementById("postText").value;
-  if(text.trim() === "") return;
+const profiles = {
+  you: {
+    name: "Tão Xu",
+    bio: "Estudante da Hollywood Arts 🎭 | Melhor amiga deles 💖 | Cantora 🎤",
+    posts: [
+      { author: "Cat", text: "Tãooooo você vem aqui depois da aula??? 💕", comments: [] },
+      { author: "Tori", text: "Ensaio hoje às 16h!! ✨", comments: [] }
+    ]
+  },
+  tori: {
+    name: "Tori Vega",
+    bio: "Sempre pronta para cantar 🎶",
+    posts: [
+      { author: "Tori", text: "Amo meus amigos da Hollywood Arts 💖", comments: [] }
+    ]
+  },
+  jade: {
+    name: "Jade West",
+    bio: "Não me irrita.",
+    posts: [
+      { author: "Jade", text: "Silêncio é subestimado.", comments: [] }
+    ]
+  },
+  cat: {
+    name: "Cat Valentine",
+    bio: "Eu amo cupcakes!!! 🧁",
+    posts: [
+      { author: "Cat", text: "Alguém quer glitter??? ✨✨✨", comments: [] }
+    ]
+  }
+};
 
-  let feed = document.getElementById("feed");
-  let newPost = document.createElement("div");
-  newPost.className = "post";
-  newPost.innerHTML = "<b>Tão Xu:</b> " + text;
-  feed.prepend(newPost);
+function loadProfile(key) {
+  const profile = profiles[key];
+  let html = `
+    <div class="card">
+      <h2>${profile.name}</h2>
+      <p>${profile.bio}</p>
+    </div>
+  `;
 
-  document.getElementById("postText").value = "";
+  if (key === "you") {
+    html += `
+      <div class="card">
+        <textarea id="newPost" placeholder="Poste algo..."></textarea>
+        <button onclick="addPost('${key}')">Postar</button>
+      </div>
+    `;
+  }
+
+  profile.posts.forEach((post, index) => {
+    html += `
+      <div class="card">
+        <div class="post"><b>${post.author}:</b> ${post.text}</div>
+        <input placeholder="Comentar..." onkeydown="if(event.key==='Enter'){addComment('${key}',${index},this.value)}">
+        <div id="comments-${key}-${index}">
+          ${post.comments.map(c => <div class="comment">${c}</div>).join("")}
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById("content").innerHTML = html;
 }
+
+function addPost(key) {
+  const text = document.getElementById("newPost").value;
+  if (!text.trim()) return;
+  profiles[key].posts.unshift({
+    author: profiles[key].name,
+    text: text,
+    comments: []
+  });
+  loadProfile(key);
+}
+
+function addComment(profileKey, postIndex, commentText) {
+  if (!commentText.trim()) return;
+  profiles[profileKey].posts[postIndex].comments.push("Tão Xu: " + commentText);
+  loadProfile(profileKey);
+}
+
+function loadSlapTV() {
+  document.getElementById("content").innerHTML = `
+    <div class="card">
+      <h2>SlapTV 🎥</h2>
+      <p>Vídeos exclusivos da Hollywood Arts!</p>
+      <div class="post">🎤 Tori - Ensaio acústico</div>
+      <div class="post">🖤 Jade - Monólogo dramático</div>
+      <div class="post">🧁 Cat - História aleatória sobre cupcakes</div>
+    </div>
+  `;
+}
+
+loadProfile("you");
 </script>
 
 </body>
